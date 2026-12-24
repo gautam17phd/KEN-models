@@ -1,7 +1,7 @@
 #!/bin/bash
-#SBATCH --account=nn4654k
+#SBATCH --account=<account_number>
 #SBATCH --job-name=ken_train
-#SBATCH --partition=accel
+#SBATCH --partition=<partition_name>
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --time=12:00:00
@@ -22,7 +22,7 @@ unset CONDA_DEFAULT_ENV
 # --------------------------------------------------
 # 2. NVIDIA PyTorch ARM64 container
 # --------------------------------------------------
-CONTAINER=/cluster/work/support/container/pytorch_nvidia_25.06_arm64.sif
+CONTAINER=<container path>
 
 # --------------------------------------------------
 # 3. Make current project visible to Python
