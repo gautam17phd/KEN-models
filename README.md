@@ -1,5 +1,9 @@
 # KEN
 
+<p align="center">
+  <img src="docs/logo/ken_logo.png" alt="KEN: Convolutional Kernel-Embedded E(3)-Equivariant Networks" width="497">
+</p>
+
 KEN is a Convolutional Kernel-Embedded E(3)-Equivariant Networks (KEN) which takes Magnetic Interaction Tensors, Coulomb Matrix as convolution layers and uses E3 Graph neural networks, a combination of both CNN and GNN. 
 
 # Data generation
