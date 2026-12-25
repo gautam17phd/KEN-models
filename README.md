@@ -11,4 +11,6 @@ ourput file: .pkl format
 Execute the python container.sh file or use conda to install the required libraries.
 
 # Training
-Run run_train.sh file for tarining and edit the train.py file in the src folder to change the training settings. The future updates will make the handling of training parameters easier with a config file. 
+Run run_train.sh file for tarining and edit the train.py file in the src folder to change the training settings. 
+The checkpoints are saved in model folder so keep a folder named model in the run directory. 
+The future updates will make the handling of training parameters easier with a config file. 
