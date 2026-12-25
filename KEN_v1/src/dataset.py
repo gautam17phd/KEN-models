@@ -7,7 +7,7 @@ from torch.utils.data import Dataset
 from torch_geometric.data import Batch, Data
 
 
-class HE26MolecularDataset(Dataset):
+class Dataset(Dataset):
 
     def __init__(self, pickle_path):
         def canonical_atom_order(atoms):
@@ -23,7 +23,7 @@ class HE26MolecularDataset(Dataset):
             return order
         self.df = pd.read_pickle(pickle_path)
 
-        print("🔍 Scanning HE26 chemical space for heavy elements & actinides...")
+        print("🔍 Scanning chemical space")
         all_atomic_numbers = set()
         for atoms in self.df["ase_atoms"]:
             all_atomic_numbers.update(atoms.get_atomic_numbers())

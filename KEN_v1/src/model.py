@@ -45,7 +45,7 @@ class RadialBasisFunctions(nn.Module):
         # Output broadcasting shape: [num_edges, num_rbf]
         return torch.exp(-self.gamma * (edge_len - self.centers.unsqueeze(0)) ** 2)
 
-class MACEWithCNNFeaturesMLIP(nn.Module):
+class GNNWithCNNFeaturesMLIP(nn.Module):
     """
     Hybrid Machine Learning Interatomic Potential (MLIP).
     Combines 2D Spin Interaction CNN layers with 3D E(3)-Equivariant MACE Graph Blocks.
