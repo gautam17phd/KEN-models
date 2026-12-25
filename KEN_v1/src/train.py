@@ -7,13 +7,14 @@ from torch.utils.data import DataLoader
 from colorama import Fore, Style, init
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 init(autoreset=True)
+torch.serialization.add_safe_globals([slice]) # Required on macOS
 from src.plot import generate_training_summary_plots, testing_summary_plots
-from src.dataset import HE26MolecularDataset, hybrid_collate_fn
-from src.model import MACEWithCNNFeaturesMLIP
+from src.dataset import Dataset, hybrid_collate_fn
+from src.model import GNNWithCNNFeaturesMLIP
 
 def save_mlip_checkpoint(model, optimizer, epoch, val_loss, hyperparams, filepath="best_mlip_model.pt"):
     """
-    Saves the complete state of the Hybrid MACE-CNN model and training environment.
+    Saves the complete state of the Hybrid GNN-CNN model and training environment.
     """
     checkpoint = {
         'epoch': epoch,
@@ -43,7 +44,7 @@ def resume_mlip_checkpoint(filepath, device=torch.device('cpu')):
 
     # 1. Rebuild the exact model structure using saved hyperparameters
     hparams = checkpoint['hyperparams']
-    model = MACEWithCNNFeaturesMLIP(
+    model = GNNWithCNNFeaturesMLIP(
         num_elements=hparams.get('num_elements', 118),
         embedding_dim=hparams.get('embedding_dim', 64),
         lmax=hparams.get('lmax', 2),
@@ -59,7 +60,7 @@ def resume_mlip_checkpoint(filepath, device=torch.device('cpu')):
     
 def train_step(model, batch, optimizer, device):
     """
-    Trains the MACEWithCNNFeaturesMLIP model on a single batch,
+    Trains the model on a single batch,
     computing analytical forces safely across periodic multi-molecule cells.
     """
     model.train()
@@ -155,11 +156,8 @@ def train_step(model, batch, optimizer, device):
     )
 
 if __name__ == "__main__":
-    # Safe multi-processing context initialization mandatory for Mac execution
-    #torch.multiprocessing.set_start_method('spawn', force=True)
-
     # 1. Load the dataset (no start method tweaks needed)
-    dataset = HE26MolecularDataset(pickle_path='data/training.pkl')
+    dataset = Dataset(pickle_path='data/training.pkl')
 
     # 2. Rock-solid single-process DataLoader configuration for HPC
     train_loader = DataLoader(
@@ -172,8 +170,6 @@ if __name__ == "__main__":
         pin_memory=True           # Keep True! This streams your molecules directly into GPU RAM
     )
 
-    #dataset = HE26MolecularDataset(pickle_path='data/training.pkl')
-   
     # 1. Detect how many CPUs Slurm assigned to this task (defaults to 4 if local testing)
     #cluster_workers = int(os.environ.get("SLURM_CPUS_PER_TASK", 4))
 
@@ -216,7 +212,7 @@ if __name__ == "__main__":
         start_epoch += 1 
         best_physical_score = float('inf') 
     else:
-        model = MACEWithCNNFeaturesMLIP(**hyperparams).to(device)
+        model = GNNWithCNNFeaturesMLIP(**hyperparams).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
         start_epoch = 0
         best_physical_score = float('inf') 
@@ -238,7 +234,7 @@ if __name__ == "__main__":
     # ============================================================
     # TRAINING CONFIG
     # ============================================================
-    NUM_EPOCHS = 60
+    NUM_EPOCHS = 6
     
     history = {
         "loss": [],
@@ -407,7 +403,7 @@ if __name__ == "__main__":
     # ==========================================
     # TESTING / EVALUATION PIPELINE
     # ==========================================
-    test_dataset = HE26MolecularDataset(pickle_path='data/testing.pkl')
+    test_dataset = Dataset(pickle_path='data/testing.pkl')
     
     # Safely select macOS workers
     #num_test_workers = 2 if not torch.cuda.is_available() else 4
@@ -440,8 +436,6 @@ if __name__ == "__main__":
     true_magmoms = []
     predicted_magmoms = []
     
-    # FIXED: Use inference_mode/no_grad context for standard passes, but we handle it manually
-    # to let autograd evaluate the position components explicitly.
     for batch in test_loader:
         batch = batch.to(device)
         

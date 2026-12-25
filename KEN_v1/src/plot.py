@@ -29,25 +29,6 @@ def generate_training_summary_plots(energy_true_all, energy_pred_all,
     ax1.set_ylabel("Predicted Energy (eV/atom)", fontsize=10, fontweight='bold')
     ax1.set_title("Energy Parity Plot", fontsize=12, fontweight='bold', color='#1f77b4')
     ax1.grid(True, linestyle=':', alpha=0.6)
-
-    # ============================================================
-    # SUBPLOT 2: FORCE PARITY (WITH SAFE SUBSAMPLING)
-    # ============================================================
-    #ax2 = fig.add_subplot(2, 3, 2)
-    #ft, fp = np.array(force_true_all), np.array(force_pred_all)
-    #sample_size = min(20000, len(ft))
-    #f_idx = np.random.choice(len(ft), sample_size, replace=False)
-
-    #ax2.scatter(ft[f_idx], fp[f_idx], alpha=0.15, color='#ff7f0e', s=3, edgecolors='none')
-    #flim = [ft.min() - 0.2, ft.max() + 0.2]
-    #ax2.plot(flim, flim, '--k', lw=2, alpha=0.7)
-    #ax2.set_xlim(flim)
-    #ax2.set_ylim(flim)
-    #ax2.set_xlabel("True Force (eV/Å)", fontsize=10, fontweight='bold')
-    #ax2.set_ylabel("Predicted Force (eV/Å)", fontsize=10, fontweight='bold')
-    #ax2.set_title("Force Parity Plot (Subsampled)", fontsize=12, fontweight='bold', color='#ff7f0e')
-    #ax2.grid(True, linestyle=':', alpha=0.6)
-
     ax2 = fig.add_subplot(2, 3, 2)
     
     # 1. 🌟 FLATTEN: Safely flatten all multidimensional atomic matrices into pure 1D components
